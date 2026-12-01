@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citizen Grievance Portal — Local Frontend Preview</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --bg-soft: #F9FAFB;
+      --primary: #1E3A8A;
+      --primary-hover: #172E6E;
+      --secondary: #EFF6FF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --green-bg: #DCFCE7;
+      --green-tx: #15803D;
+      --orange-bg: #FFEDD5;
+      --orange-tx: #C2410C;
+      --red-bg: #FEE2E2;
+      --red-tx: #B91C1C;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .preview-banner {
+      background: #EFF6FF;
+      border-bottom: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      padding: 8px 16px;
+      font-size: 12px;
+      text-align: center;
+      font-weight: 500;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: #FFFFFF; border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--primary); cursor: pointer; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 8px; background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .nav-links { display: flex; gap: 20px; font-size: 14px; font-weight: 500; }
+    .nav-links a { color: var(--text); text-decoration: none; cursor: pointer; }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: background 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--secondary); color: var(--primary); border-color: #BFDBFE; }
+    .btn-outline { background: #FFFFFF; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: var(--bg-soft); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .card {
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 20px;
+    }
+    .hero { background: var(--secondary); border-bottom: 1px solid var(--border); padding: 56px 0; }
+    .hero-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: center; }
+    .hero h1 { font-size: 38px; line-height: 1.15; color: var(--primary); margin: 14px 0; }
+    .hero p { font-size: 17px; color: var(--text); margin-bottom: 22px; }
+    .pill {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: #FFFFFF; border: 1px solid #BFDBFE; color: var(--primary);
+      font-size: 12px; font-weight: 600;
+    }
+    .kw-pill {
+      display: inline-block; padding: 2px 9px; border-radius: 999px;
+      background: var(--secondary); border: 1px solid #BFDBFE; color: var(--primary);
+      font-size: 11px; font-weight: 600; margin: 2px 4px 2px 0;
+    }
+    .section { padding: 52px 0; border-bottom: 1px solid var(--border); }
+    .section-soft { background: var(--bg-soft); }
+    .section-title { font-size: 26px; font-weight: 700; margin-bottom: 8px; text-align: center; }
+    .section-sub { font-size: 14px; color: var(--muted); text-align: center; margin-bottom: 32px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .b-blue { background: var(--secondary); color: var(--primary); }
+    .b-orange { background: var(--orange-bg); color: var(--orange-tx); }
+    .b-green { background: var(--green-bg); color: var(--green-tx); }
+    .b-red { background: var(--red-bg); color: var(--red-tx); }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-family: inherit; font-size: 14px; color: var(--text); background: #FFFFFF;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .form-group { margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; font-size: 12px; text-transform: uppercase; color: var(--muted); background: var(--bg-soft); padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    .dash-wrap { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 98px); background: var(--bg-soft); }
+    .sidebar { background: #FFFFFF; border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .side-btn {
+      text-align: left; padding: 10px 12px; border-radius: 8px; border: none; background: transparent;
+      font-size: 14px; font-weight: 500; color: var(--text); cursor: pointer;
+    }
+    .side-btn.active { background: var(--secondary); color: var(--primary); font-weight: 600; }
+    .side-btn:hover { background: var(--bg-soft); }
+    .dash-main { padding: 24px; }
+    .tracker-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 14px; }
+    .tracker-step { padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: #FFFFFF; font-size: 12px; }
+    .tracker-step.done { background: var(--secondary); border-color: #93C5FD; color: var(--primary); font-weight: 600; }
+    .chat-fab {
+      position: fixed; bottom: 20px; right: 20px; z-index: 50;
+      background: var(--primary); color: #FFFFFF; border: none; border-radius: 999px;
+      padding: 12px 18px; font-weight: 600; font-size: 14px; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(30,58,138,0.25);
+    }
+    .chat-box {
+      position: fixed; bottom: 74px; right: 20px; z-index: 50; width: 350px;
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.12); overflow: hidden; display: none; flex-direction: column;
+    }
+    .chat-box.open { display: flex; }
+    .chat-head { background: var(--primary); color: #fff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .chat-body { padding: 12px; height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+    .msg-bot { background: var(--secondary); padding: 8px 12px; border-radius: 10px; align-self: flex-start; max-width: 85%; }
+    .msg-user { background: var(--primary); color: #fff; padding: 8px 12px; border-radius: 10px; align-self: flex-end; max-width: 85%; }
+    .hidden { display: none !important; }
+    @media (max-width: 900px) {
+      .hero-grid, .grid-3, .grid-4, .grid-2, .dash-wrap, .tracker-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">
+    Local Interactive Frontend Preview — Java, Maven, Node.js, and MySQL are not installed on this machine, so backend persistence &amp; AI rule-based fallback run in-browser.
+  </div>
+
+  <header>
+    <div class="container nav-inner">
+      <div class="brand" onclick="showView('home')">
+        <div class="brand-icon">G</div>
+        <div>
+          <div style="font-size:15px; line-height:1.1">Citizen Grievance Portal</div>
+          <div style="font-size:11px; color:var(--muted); font-weight:400">AI-Based Multi-Department Redressal</div>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a onclick="showView('home')">Home</a>
+        <a onclick="showView('home', 'about')">About Us</a>
+        <a onclick="showView('home', 'how')">How It Works</a>
+        <a onclick="showView('home', 'depts')">Departments</a>
+        <a onclick="showView('track')">Track Complaint</a>
+      </div>
+      <div class="nav-actions" id="navAuthActions">
+        <button class="btn btn-outline btn-sm" onclick="showView('login')">Login</button>
+        <button class="btn btn-primary btn-sm" onclick="showView('register')">Register</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOME VIEW -->
+  <main id="view-home">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="pill">Citizen-First Digital Public Service</span>
+          <h1>Your Voice Matters. We Are Here to Help.</h1>
+          <p>An intelligent platform that makes registering complaints, connecting with the right departments and tracking resolutions easier than ever.</p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="goLodge()">Lodge a Complaint</button>
+            <button class="btn btn-outline" onclick="showView('track')">Track Complaint</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--primary); margin-bottom:12px">Quick 3-Step Citizen Promise</h3>
+          <div style="display:flex; flex-direction:column; gap:10px; font-size:13px">
+            <div style="background:var(--secondary); padding:12px; border-radius:8px"><strong>1. Simple Filing:</strong> Describe your issue in plain language; AI suggests the department with clear reasoning.</div>
+            <div style="background:var(--secondary); padding:12px; border-radius:8px"><strong>2. Live 5-Step Tracking:</strong> Follow progress with your unique Complaint ID and complete audit history.</div>
+            <div style="background:var(--secondary); padding:12px; border-radius:8px"><strong>3. Transparent Accountability:</strong> Workload-balanced assignment, SLA escalation, and citizen feedback.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <div class="container">
+        <div class="grid-2" style="align-items:center; margin-bottom:32px">
+          <div>
+            <div style="font-size:12px; font-weight:700; color:var(--primary); text-transform:uppercase">About Us &amp; Project Overview</div>
+            <h2 style="font-size:28px; margin:8px 0 12px">Built for Every Citizen, Simple for Everyone</h2>
+            <p style="color:var(--muted); font-size:15px; margin-bottom:10px">This unified portal connects citizens directly with 9 government departments. Every complaint gets a unique ID, priority-based SLA deadline, automatic workload-balanced officer assignment, and a complete timestamped audit trail.</p>
+          </div>
+          <div class="grid-2">
+            <div class="card"><strong style="font-size:24px; color:var(--primary)">9+</strong><div style="font-size:13px">Government Departments</div></div>
+            <div class="card"><strong style="font-size:24px; color:var(--primary)">24/7</strong><div style="font-size:13px">Online Filing &amp; Tracking</div></div>
+            <div class="card"><strong style="font-size:24px; color:var(--primary)">AI-Guided</strong><div style="font-size:13px">Explainable Department Routing</div></div>
+            <div class="card"><strong style="font-size:24px; color:var(--primary)">100%</strong><div style="font-size:13px">Privacy Protected</div></div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card"><h4 style="color:var(--primary); margin-bottom:6px">Problem Statement</h4><p style="font-size:12px; color:var(--muted)">Citizens often do not know which department handles a civic issue, leading to misrouted applications, paper delays, and no status visibility.</p></div>
+          <div class="card"><h4 style="color:var(--primary); margin-bottom:6px">Project Objectives</h4><p style="font-size:12px; color:var(--muted)">Enable plain-language complaint lodging, explainable AI department routing, duplicate detection, SLA deadline enforcement, and citizen feedback.</p></div>
+          <div class="card"><h4 style="color:var(--primary); margin-bottom:6px">Existing vs Proposed System</h4><p style="font-size:12px; color:var(--muted)">Replaces disconnected manual desks with one unified portal featuring auto-assignment, escalation management, and real-time progress tracking.</p></div>
+          <div class="card"><h4 style="color:var(--primary); margin-bottom:6px">How the AI Component Works</h4><p style="font-size:12px; color:var(--muted)">Analyzes complaint text to suggest department, category, priority, summary, detected keywords, and selection reason. Runs in transparent Rule-Based Fallback Mode when no external API key is configured.</p></div>
+          <div class="card"><h4 style="color:var(--primary); margin-bottom:6px">System Workflow &amp; Roles</h4><p style="font-size:12px; color:var(--muted)"><strong>Citizens</strong> lodge, track &amp; rate resolutions. <strong>Officers</strong> view recommendations, upload proof &amp; resolve issues. <strong>Admins</strong> monitor analytics, override assignments &amp; escalate overdue cases.</p></div>
+          <div class="card"><h4 style="color:var(--primary); margin-bottom:6px">Key Application Benefits</h4><p style="font-size:12px; color:var(--muted)">Eliminates misrouting, detects duplicate complaints, tracks officer workload, alerts on SLA breaches, and allows reopening unresolved grievances.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="section section-soft">
+      <div class="container">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-sub">From complaint submission to resolution &amp; feedback in 4 simple steps</p>
+        <div class="grid-4">
+          <div class="card"><span class="badge b-blue">01</span><h4 style="margin:10px 0 6px">Describe Issue</h4><p style="font-size:13px; color:var(--muted)">Enter your grievance in everyday words with location.</p></div>
+          <div class="card"><span class="badge b-blue">02</span><h4 style="margin:10px 0 6px">Explainable AI Match</h4><p style="font-size:13px; color:var(--muted)">Assistant predicts department with detected keywords &amp; reason.</p></div>
+          <div class="card"><span class="badge b-blue">03</span><h4 style="margin:10px 0 6px">Auto-Assignment</h4><p style="font-size:13px; color:var(--muted)">Assigned to the least-loaded department officer with SLA deadline.</p></div>
+          <div class="card"><span class="badge b-blue">04</span><h4 style="margin:10px 0 6px">Resolve &amp; Rate</h4><p style="font-size:13px; color:var(--muted)">Officer records resolution proof; citizen rates or reopens.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="depts" class="section">
+      <div class="container">
+        <h2 class="section-title">Available Departments</h2>
+        <p class="section-sub">Nine integrated departments ready to resolve citizen grievances</p>
+        <div class="grid-3" id="homeDeptsGrid"></div>
+      </div>
+    </section>
+
+    <footer style="padding:24px 0; background:#fff">
+      <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:13px; color:var(--muted)">
+        <strong style="color:var(--primary)">Citizen Grievance Portal</strong>
+        <span>Helpline: 1800-110-9999 | helpdesk@grievance.gov.in</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- TRACK COMPLAINT VIEW -->
+  <main id="view-track" class="hidden" style="background:var(--bg-soft); min-height:80vh; padding:36px 0">
+    <div class="container" style="max-width:960px">
+      <div class="card" style="text-align:center; padding:28px">
+        <h2 style="color:var(--primary); font-size:26px">Track Your Complaint</h2>
+        <p style="color:var(--muted); font-size:14px; margin:6px 0 18px">
+          Sample Scenarios: <strong>GRV20260001</strong> (Water), <strong>GRV20260002</strong> (Electricity - Overdue), <strong>GRV20260003</strong> (Road - Resolved), <strong>GRV20260004</strong> (Garbage), <strong>GRV20260005</strong> (Hospital)
+        </p>
+        <div style="display:flex; gap:10px; max-width:520px; margin:0 auto">
+          <input id="trackInput" type="text" placeholder="Enter Your Complaint ID (e.g. GRV20260001)" value="GRV20260001" />
+          <button class="btn btn-primary" onclick="runTrack()">Track</button>
+        </div>
+      </div>
+      <div id="trackResult" style="margin-top:20px"></div>
+    </div>
+  </main>
+
+  <!-- LOGIN VIEW -->
+  <main id="view-login" class="hidden" style="background:var(--bg-soft); min-height:80vh; padding:48px 16px">
+    <div class="card" style="max-width:440px; margin:0 auto; padding:28px">
+      <h2 style="text-align:center; margin-bottom:6px">Sign In to Portal</h2>
+      <p style="text-align:center; font-size:13px; color:var(--muted); margin-bottom:18px">Select a portal role to preview its dashboard</p>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:var(--secondary); padding:4px; border-radius:8px; margin-bottom:16px">
+        <button class="btn btn-sm" id="tab-CITIZEN" onclick="setLoginRole('CITIZEN')">Citizen</button>
+        <button class="btn btn-sm" id="tab-OFFICER" onclick="setLoginRole('OFFICER')">Officer</button>
+        <button class="btn btn-sm" id="tab-ADMIN" onclick="setLoginRole('ADMIN')">Admin</button>
+      </div>
+      <div class="form-group"><label>Email Address</label><input id="loginEmail" type="email" value="citizen@example.com" /></div>
+      <div class="form-group"><label>Password</label><input id="loginPass" type="password" value="Citizen@123" /></div>
+      <button class="btn btn-primary" style="width:100%" onclick="demoLogin()">Login &amp; Open Dashboard</button>
+      <div style="text-align:center; margin-top:14px; font-size:13px">
+        New Citizen? <a style="color:var(--primary); font-weight:600; cursor:pointer" onclick="showView('register')">Create New Account</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- REGISTER VIEW -->
+  <main id="view-register" class="hidden" style="background:var(--bg-soft); min-height:80vh; padding:40px 16px">
+    <div class="card" style="max-width:440px; margin:0 auto; padding:28px">
+      <h2 style="text-align:center; margin-bottom:16px">Create Citizen Account</h2>
+      <div class="form-group"><label>Full Name</label><input id="regName" type="text" placeholder="Your full name" /></div>
+      <div class="form-group"><label>Email Address</label><input id="regEmail" type="email" placeholder="you@example.com" /></div>
+      <div class="form-group"><label>Mobile Number</label><input id="regMobile" type="tel" placeholder="9876543210" /></div>
+      <div class="form-group"><label>Password</label><input type="password" placeholder="Min 6 characters" /></div>
+      <button class="btn btn-primary" style="width:100%" onclick="demoRegister()">Register</button>
+    </div>
+  </main>
+
+  <!-- DASHBOARD VIEW -->
+  <main id="view-dashboard" class="hidden">
+    <div class="dash-wrap">
+      <aside class="sidebar" id="dashSidebar"></aside>
+      <div class="dash-main" id="dashContent"></div>
+    </div>
+  </main>
+
+  <!-- CHATBOT -->
+  <button class="chat-fab" onclick="toggleChat()">Grievance Assistant</button>
+  <div class="chat-box" id="chatBox">
+    <div class="chat-head">
+      <div><strong style="font-size:14px">Grievance Assistant</strong><div style="font-size:11px; opacity:.85">Demonstration Mode</div></div>
+      <button style="background:none;border:none;color:#fff;cursor:pointer;font-size:16px" onclick="toggleChat()">×</button>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="msg-bot">Hello! Ask me how to register a complaint, track your Complaint ID, or choose a department.</div>
+    </div>
+    <div style="padding:8px; border-top:1px solid var(--border); display:flex; gap:6px">
+      <input id="chatInput" placeholder="Ask a question..." style="padding:7px 10px; font-size:13px" />
+      <button class="btn btn-primary btn-sm" onclick="sendChat()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const DEPTS = [
+      { id: 1, name: 'Electricity Department', phone: '1800-110-101', sla: 3, desc: 'Power outages, street lights, transformers, and electrical safety.' },
+      { id: 2, name: 'Water Supply Department', phone: '1800-110-102', sla: 3, desc: 'Drinking water shortage, pipeline leakage, and contamination.' },
+      { id: 3, name: 'Roads and Transportation Department', phone: '1800-110-103', sla: 7, desc: 'Potholes, damaged roads, traffic signals, and public transit.' },
+      { id: 4, name: 'Health Department', phone: '1800-110-104', sla: 2, desc: 'Public hospitals, clinics, sanitation hygiene, and medical supplies.' },
+      { id: 5, name: 'Education Department', phone: '1800-110-105', sla: 7, desc: 'Government schools, classrooms, teachers, and scholarships.' },
+      { id: 6, name: 'Sanitation Department', phone: '1800-110-106', sla: 3, desc: 'Garbage collection, drainage blockage, and waste disposal.' },
+      { id: 7, name: 'Police Department', phone: '1800-110-107', sla: 2, desc: 'Public safety, neighborhood patrolling, and traffic violations.' },
+      { id: 8, name: 'Municipal Corporation', phone: '1800-110-108', sla: 7, desc: 'Building permits, parks, certificates, and property tax.' },
+      { id: 9, name: 'Other Departments', phone: '1800-110-109', sla: 10, desc: 'General public grievances and inter-departmental civic issues.' }
+    ];
+
+    const OFFICERS = [
+      { name: 'Priya Nair', dept: 'Water Supply Department' },
+      { name: 'Meera Kulkarni', dept: 'Electricity Department' },
+      { name: 'Rajesh Verma', dept: 'Roads and Transportation Department' },
+      { name: 'Vikram Patel', dept: 'Sanitation Department' },
+      { name: 'Dr. Ananya Rao', dept: 'Health Department' }
+    ];
+
+    let COMPLAINTS = [
+      {
+        code: 'GRV20260001', title: 'Drinking Water Supply Disruption on MG Road',
+        desc: 'There is no drinking water supply in our street on MG Road Sector 4 for the last three days.',
+        dept: 'Water Supply Department', category: 'Water Supply Issue', officer: 'Priya Nair', assignType: 'AUTOMATIC',
+        location: 'MG Road, Sector 4', priority: 'HIGH', status: 'IN_PROGRESS', date: '2026-11-29', expected: '2026-12-03',
+        overdue: false, escalated: false, escalationLevel: 0, escalatedTo: '',
+        aiKeywords: ['water', 'drinking', 'supply'], aiReason: 'Matched domain keywords (water, drinking, supply) to Water Supply Department.',
+        remark: 'Inspection team dispatched to check main distribution valve.', resolution: '', proof: '',
+        feedback: null,
+        audit: [
+          { type: 'COMPLAINT_SUBMITTED', actor: 'Aarav Sharma (CITIZEN)', time: '2026-11-29 09:15', text: 'Submitted high-priority water supply grievance.' },
+          { type: 'AI_DEPARTMENT_RECOMMENDATION', actor: 'AI Assistant (SYSTEM)', time: '2026-11-29 09:15', text: 'Recommended Water Supply Department via keywords: water, drinking, supply.' },
+          { type: 'OFFICER_ASSIGNED', actor: 'Auto-Assignment Engine (SYSTEM)', time: '2026-11-29 09:15', text: 'Auto-assigned to Priya Nair based on lowest active workload.' },
+          { type: 'STATUS_CHANGED', actor: 'Priya Nair (OFFICER)', time: '2026-12-01 11:30', text: 'Updated status to IN_PROGRESS.' }
+        ]
+      },
+      {
+        code: 'GRV20260002', title: 'Frequent Power Outage & Transformer Sparking',
+        desc: 'Our neighborhood has experienced repeated power outage and transformer sparking for 48 hours.',
+        dept: 'Electricity Department', category: 'Power & Electrical Issue', officer: 'Meera Kulkarni', assignType: 'AUTOMATIC',
+        location: 'Nehru Nagar, Block C', priority: 'HIGH', status: 'ASSIGNED', date: '2026-11-28', expected: '2026-11-30',
+        overdue: true, escalated: false, escalationLevel: 0, escalatedTo: '',
+        aiKeywords: ['power', 'outage', 'transformer', 'spark'], aiReason: 'Matched domain keywords (power, outage, transformer, spark) to Electricity Department.',
+        remark: 'Pending technician crew availability from substation.', resolution: '', proof: '',
+        feedback: null,
+        audit: [
+          { type: 'COMPLAINT_SUBMITTED', actor: 'Aarav Sharma (CITIZEN)', time: '2026-11-28 14:20', text: 'Submitted high-priority power outage complaint.' },
+          { type: 'OFFICER_ASSIGNED', actor: 'Auto-Assignment Engine (SYSTEM)', time: '2026-11-28 14:20', text: 'Auto-assigned to Meera Kulkarni.' }
+        ]
+      },
+      {
+        code: 'GRV20260003', title: 'Large Potholes Near Government High School',
+        desc: 'There are large potholes on the main road near our school causing traffic congestion and safety risks.',
+        dept: 'Roads and Transportation Department', category: 'Road Damage', officer: 'Rajesh Verma', assignType: 'AUTOMATIC',
+        location: 'Station Road', priority: 'MEDIUM', status: 'RESOLVED', date: '2026-11-26', expected: '2026-12-03',
+        overdue: false, escalated: false, escalationLevel: 0, escalatedTo: '',
+        aiKeywords: ['potholes', 'road'], aiReason: 'Matched domain keywords (potholes, road) to Roads and Transportation Department.',
+        remark: 'Potholes patched and resurfaced with cold-mix asphalt.', resolution: 'Completed resurfacing of 40-meter stretch.', proof: 'road_repair_after.jpg',
+        feedback: { rating: 5, resolved: true, comment: 'Road repaired quickly and traffic is smooth now.', time: '2026-12-01 14:10' },
+        audit: [
+          { type: 'COMPLAINT_SUBMITTED', actor: 'Aarav Sharma (CITIZEN)', time: '2026-11-26 10:00', text: 'Submitted road damage complaint.' },
+          { type: 'RESOLUTION_RECORDED', actor: 'Rajesh Verma (OFFICER)', time: '2026-12-01 09:30', text: 'Completed resurfacing of 40-meter stretch.' },
+          { type: 'CITIZEN_FEEDBACK', actor: 'Aarav Sharma (CITIZEN)', time: '2026-12-01 14:10', text: 'Rated 5/5 stars. Issue confirmed resolved.' }
+        ]
+      },
+      {
+        code: 'GRV20260004', title: 'Uncollected Garbage Overflow Near Market',
+        desc: 'Garbage bins have not been cleared for four days causing foul smell and blocked drainage.',
+        dept: 'Sanitation Department', category: 'Sanitation & Waste Management', officer: 'Vikram Patel', assignType: 'AUTOMATIC',
+        location: 'Main Market Ward 7', priority: 'MEDIUM', status: 'ASSIGNED', date: '2026-11-30', expected: '2026-12-03',
+        overdue: false, escalated: false, escalationLevel: 0, escalatedTo: '',
+        aiKeywords: ['garbage', 'drainage', 'foul smell'], aiReason: 'Matched domain keywords (garbage, drainage, foul smell) to Sanitation Department.',
+        remark: 'Assigned to Sanitation Supervisor for morning route.', resolution: '', proof: '',
+        feedback: null,
+        audit: [
+          { type: 'COMPLAINT_SUBMITTED', actor: 'Aarav Sharma (CITIZEN)', time: '2026-11-30 08:40', text: 'Submitted sanitation & garbage issue.' },
+          { type: 'OFFICER_ASSIGNED', actor: 'Auto-Assignment Engine (SYSTEM)', time: '2026-11-30 08:40', text: 'Auto-assigned to Vikram Patel.' }
+        ]
+      },
+      {
+        code: 'GRV20260005', title: 'Shortage of Essential Medicines at Ward Clinic',
+        desc: 'The government clinic and hospital dispensary has been out of essential fever medicines for two days.',
+        dept: 'Health Department', category: 'Public Health & Medical Services', officer: 'Dr. Ananya Rao', assignType: 'AUTOMATIC',
+        location: 'Civil Hospital Ward 2', priority: 'HIGH', status: 'UNDER_REVIEW', date: '2026-12-01', expected: '2026-12-03',
+        overdue: false, escalated: false, escalationLevel: 0, escalatedTo: '',
+        aiKeywords: ['hospital', 'clinic', 'medicine'], aiReason: 'Matched domain keywords (hospital, clinic, medicine) to Health Department.',
+        remark: 'Reviewing stock requisition with clinic pharmacy.', resolution: '', proof: '',
+        feedback: null,
+        audit: [
+          { type: 'COMPLAINT_SUBMITTED', actor: 'Aarav Sharma (CITIZEN)', time: '2026-12-01 07:10', text: 'Submitted hospital medicine shortage complaint.' },
+          { type: 'STATUS_CHANGED', actor: 'Dr. Ananya Rao (OFFICER)', time: '2026-12-01 12:00', text: 'Status moved to UNDER_REVIEW.' }
+        ]
+      }
+    ];
+
+    let currentRole = 'CITIZEN';
+    let loginPortalRole = 'CITIZEN';
+    let loggedInUser = null;
+    let selectedComplaintCode = null;
+    let lastAiAnalysis = null;
+
+    document.getElementById('homeDeptsGrid').innerHTML = DEPTS.map(d => `
+      <div class="card">
+        <h4 style="color:var(--primary); margin-bottom:6px">${d.name}</h4>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:12px">${d.desc}</p>
+        <div style="font-size:12px; color:var(--muted); border-top:1px solid var(--border); padding-top:8px; display:flex; justify-content:space-between">
+          <span>${d.phone}</span><strong>SLA: ${d.sla} days</strong>
+        </div>
+      </div>
+    `).join('');
+
+    function showView(name, anchor) {
+      ['home','track','login','register','dashboard'].forEach(v => document.getElementById('view-'+v).classList.add('hidden'));
+      document.getElementById('view-'+name).classList.remove('hidden');
+      if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth' }), 50);
+      if (name === 'track') runTrack();
+    }
+
+    function setLoginRole(role) {
+      loginPortalRole = role;
+      ['CITIZEN','OFFICER','ADMIN'].forEach(r => {
+        const el = document.getElementById('tab-'+r);
+        el.style.background = r === role ? 'var(--primary)' : 'transparent';
+        el.style.color = r === role ? '#fff' : 'var(--primary)';
+      });
+      document.getElementById('loginEmail').value = role === 'ADMIN' ? 'admin@grievance.gov.in' : role === 'OFFICER' ? 'officer.water@grievance.gov.in' : 'citizen@example.com';
+    }
+    setLoginRole('CITIZEN');
+
+    function demoLogin() {
+      currentRole = loginPortalRole;
+      loggedInUser = { name: currentRole === 'ADMIN' ? 'Portal Administrator' : currentRole === 'OFFICER' ? 'Priya Nair' : 'Aarav Sharma', role: currentRole };
+      updateNav();
+      showView('dashboard');
+      renderDashTab('overview');
+    }
+
+    function demoRegister() {
+      const name = document.getElementById('regName').value.trim() || 'Citizen User';
+      currentRole = 'CITIZEN';
+      loggedInUser = { name, role: 'CITIZEN' };
+      updateNav();
+      showView('dashboard');
+      renderDashTab('overview');
+    }
+
+    function goLodge() {
+      if (!loggedInUser) demoLogin();
+      else showView('dashboard');
+      renderDashTab('lodge');
+    }
+
+    function updateNav() {
+      const box = document.getElementById('navAuthActions');
+      if (loggedInUser) {
+        box.innerHTML = `<button class="btn btn-secondary btn-sm" onclick="showView('dashboard')">Dashboard (${loggedInUser.role})</button><button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>`;
+      } else {
+        box.innerHTML = `<button class="btn btn-outline btn-sm" onclick="showView('login')">Login</button><button class="btn btn-primary btn-sm" onclick="showView('register')">Register</button>`;
+      }
+    }
+
+    function logout() {
+      loggedInUser = null;
+      updateNav();
+      showView('home');
+    }
+
+    function statusBadge(s) {
+      if (s === 'RESOLVED') return '<span class="badge b-green">Resolved</span>';
+      if (s === 'REJECTED') return '<span class="badge b-red">Rejected</span>';
+      if (s === 'IN_PROGRESS' || s === 'UNDER_REVIEW') return '<span class="badge b-orange">' + s.replace('_',' ') + '</span>';
+      return '<span class="badge b-blue">' + s.replace('_',' ') + '</span>';
+    }
+
+    function runTrack() {
+      const code = document.getElementById('trackInput').value.trim().toUpperCase();
+      const found = COMPLAINTS.find(c => c.code === code);
+      const out = document.getElementById('trackResult');
+      if (!found) {
+        out.innerHTML = '<div class="card" style="border-color:#FCA5A5; background:#FEF2F2; color:#B91C1C">No complaint found with ID <strong>' + code + '</strong>.</div>';
+        return;
+      }
+      const steps = ['SUBMITTED','UNDER_REVIEW','ASSIGNED','IN_PROGRESS','RESOLVED'];
+      const cur = steps.indexOf(found.status);
+      out.innerHTML = `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; padding-bottom:14px; border-bottom:1px solid var(--border)">
+            <div><div style="font-size:12px; color:var(--primary); font-weight:700">${found.code}</div><h3>${found.title}</h3></div>
+            <div style="display:flex; gap:6px; align-items:center">${found.overdue ? '<span class="badge b-orange">Overdue</span>' : ''}${found.escalated ? '<span class="badge b-red">Escalated L'+found.escalationLevel+'</span>' : ''}${statusBadge(found.status)}</div>
+          </div>
+          <div class="grid-4" style="margin:16px 0; font-size:13px">
+            <div style="background:var(--secondary); padding:10px; border-radius:8px"><div style="color:var(--muted)">Department</div><strong>${found.dept}</strong></div>
+            <div style="background:var(--secondary); padding:10px; border-radius:8px"><div style="color:var(--muted)">Assigned Officer</div><strong>${found.officer}</strong></div>
+            <div style="background:var(--secondary); padding:10px; border-radius:8px"><div style="color:var(--muted)">Submitted</div><strong>${found.date}</strong></div>
+            <div style="background:var(--secondary); padding:10px; border-radius:8px"><div style="color:var(--muted)">Expected Resolution</div><strong>${found.expected}</strong></div>
+          </div>
+          <strong style="font-size:13px">5-Step Progress Tracker</strong>
+          <div class="tracker-grid">
+            ${steps.map((st, idx) => `<div class="tracker-step ${idx <= cur ? 'done' : ''}">${idx+1}. ${st.replace('_',' ')}</div>`).join('')}
+          </div>
+          <div style="margin-top:16px; background:var(--bg-soft); padding:12px; border-radius:8px; font-size:13px">
+            <strong>Latest Remarks:</strong> ${found.remark}
+          </div>
+        </div>
+      `;
+    }
+
+    function openDetail(code) {
+      selectedComplaintCode = code;
+      renderDashTab('detail');
+    }
+
+    function getRecommendationsForDept(dept) {
+      if (dept.includes('Water')) return ['Inspect main distribution valve and pressure levels.', 'Check pipeline joints for leakage or contamination.', 'Arrange temporary water tanker if delay exceeds 24 hours.'];
+      if (dept.includes('Electricity')) return ['Verify feeder line, transformer load, and substation fuse.', 'Dispatch licensed technician crew to isolate fault.', 'Upload repair verification photo upon restoration.'];
+      if (dept.includes('Roads')) return ['Place safety cones and conduct site survey.', 'Schedule asphalt patching or resurfacing crew.', 'Upload after-repair site photograph.'];
+      if (dept.includes('Sanitation')) return ['Dispatch waste collection vehicle and sweeping crew.', 'Clear blocked drains and apply disinfectant.', 'Upload cleaned site photograph as proof.'];
+      return ['Review citizen description and evidence.', 'Coordinate with departmental unit and record field action.', 'Enter final resolution summary and proof.'];
+    }
+
+    function renderDashTab(tab) {
+      const side = document.getElementById('dashSidebar');
+      const items = currentRole === 'ADMIN'
+        ? [['overview','Dashboard'],['complaints','All Complaints'],['analytics','Advanced Analytics']]
+        : currentRole === 'OFFICER'
+        ? [['overview','Officer Dashboard'],['complaints','Assigned Complaints']]
+        : [['overview','Dashboard'],['lodge','Lodge a Complaint'],['complaints','My Complaints']];
+
+      side.innerHTML = items.map(([k,lbl]) => `<button class="side-btn ${tab===k?'active':''}" onclick="renderDashTab('${k}')">${lbl}</button>`).join('') +
+        `<button class="side-btn" style="color:#B91C1C; margin-top:auto" onclick="logout()">Logout</button>`;
+
+      const main = document.getElementById('dashContent');
+      if (tab === 'overview') {
+        const total = COMPLAINTS.length;
+        const resolved = COMPLAINTS.filter(c=>c.status==='RESOLVED').length;
+        const inProg = COMPLAINTS.filter(c=>c.status==='IN_PROGRESS').length;
+        const overdue = COMPLAINTS.filter(c=>c.overdue).length;
+        main.innerHTML = `
+          <div class="card" style="background:var(--secondary); border-color:#BFDBFE; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px">
+            <div><h2 style="color:var(--primary)">Welcome Back! How Can We Help You Today?</h2><p style="font-size:13px">Signed in as ${loggedInUser.name} (${currentRole})</p></div>
+            ${currentRole==='CITIZEN' ? '<button class="btn btn-primary" onclick="renderDashTab(\'lodge\')">Lodge a Complaint</button>' : ''}
+          </div>
+          <div class="grid-4" style="margin-bottom:20px">
+            <div class="card"><div style="font-size:12px;color:var(--muted)">Total Complaints</div><strong style="font-size:24px">${total}</strong></div>
+            <div class="card"><div style="font-size:12px;color:var(--muted)">In Progress</div><strong style="font-size:24px">${inProg}</strong></div>
+            <div class="card"><div style="font-size:12px;color:var(--muted)">Resolved</div><strong style="font-size:24px">${resolved}</strong></div>
+            <div class="card"><div style="font-size:12px;color:var(--muted)">Overdue SLA</div><strong style="font-size:24px; color:var(--orange-tx)">${overdue}</strong></div>
+          </div>
+          ${complaintsTableHtml()}
+        `;
+      } else if (tab === 'lodge') {
+        main.innerHTML = `
+          <div class="grid-2">
+            <div class="card">
+              <h2 style="margin-bottom:14px">Lodge a Complaint</h2>
+              <div class="form-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px">
+                  <label style="margin:0">Complaint Description</label>
+                  <button class="btn btn-secondary btn-sm" onclick="runPreviewAi()">Analyze with AI Assistant</button>
+                </div>
+                <textarea id="lodgeDesc" rows="4" placeholder="Example: There is no drinking water supply in our street for the last three days."></textarea>
+              </div>
+              <div class="form-group"><label>Complaint Title</label><input id="lodgeTitle" placeholder="Short complaint title" /></div>
+              <div class="form-group"><label>Department</label><select id="lodgeDept">${DEPTS.map(d=>`<option value="${d.name}">${d.name}</option>`).join('')}</select></div>
+              <div class="grid-2">
+                <div class="form-group"><label>Location</label><input id="lodgeLoc" placeholder="Street / Area" /></div>
+                <div class="form-group"><label>Priority</label><select id="lodgePrio"><option>LOW</option><option selected>MEDIUM</option><option>HIGH</option></select></div>
+              </div>
+              <div id="dupWarningBox" class="hidden" style="margin-bottom:12px; background:var(--orange-bg); border:1px solid #FDBA74; padding:12px; border-radius:8px; font-size:12px; color:#9A3412"></div>
+              <button class="btn btn-primary" onclick="checkAndSubmitPreview()">Review &amp; Submit Complaint</button>
+            </div>
+            <div class="card" id="aiPreviewPanel">
+              <h3 style="color:var(--primary); margin-bottom:10px">AI Complaint Assistant</h3>
+              <p style="font-size:13px; color:var(--muted)">Enter a description and click <strong>Analyze with AI Assistant</strong> to view recommended department, category, urgency, detected keywords, and selection reason.</p>
+            </div>
+          </div>
+        `;
+      } else if (tab === 'complaints') {
+        main.innerHTML = complaintsTableHtml();
+      } else if (tab === 'detail') {
+        const c = COMPLAINTS.find(x => x.code === selectedComplaintCode) || COMPLAINTS[0];
+        const recs = getRecommendationsForDept(c.dept);
+        main.innerHTML = `
+          <div style="margin-bottom:14px"><button class="btn btn-outline btn-sm" onclick="renderDashTab('complaints')">← Back to Complaints</button></div>
+          ${c.overdue ? '<div class="card" style="background:var(--orange-bg); border-color:#FDBA74; color:#9A3412; margin-bottom:12px; padding:12px; font-size:13px"><strong>Overdue SLA Alert:</strong> Deadline ('+c.expected+') exceeded.</div>' : ''}
+          ${c.escalated ? '<div class="card" style="background:var(--red-bg); border-color:#FCA5A5; color:#991B1B; margin-bottom:12px; padding:12px; font-size:13px"><strong>Escalated (Level '+c.escalationLevel+'):</strong> Directed to '+c.escalatedTo+'</div>' : ''}
+          <div class="card" style="margin-bottom:16px">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:14px">
+              <div><div style="font-size:12px; color:var(--primary); font-weight:700">${c.code}</div><h2>${c.title}</h2></div>
+              <div>${statusBadge(c.status)}</div>
+            </div>
+            <div class="grid-3" style="margin-bottom:14px; font-size:13px">
+              <div style="background:var(--secondary); padding:10px; border-radius:8px"><div style="color:var(--muted)">Department</div><strong>${c.dept}</strong></div>
+              <div style="background:var(--secondary); padding:10px; border-radius:8px"><div style="color:var(--muted)">Assigned Officer</div><strong>${c.officer}</strong><div style="font-size:11px; color:var(--primary)">Mode: ${c.assignType}</div></div>
+              <div style="background:var(--secondary); padding:10px; border-radius:8px"><div style="color:var(--muted)">Deadline</div><strong>${c.expected}</strong></div>
+            </div>
+            <p style="font-size:14px; margin-bottom:12px">${c.desc}</p>
+            <div style="background:var(--bg-soft); border:1px solid var(--border); padding:12px; border-radius:8px; font-size:12px">
+              <strong style="color:var(--primary)">AI Department Recommendation Explanation:</strong> ${c.aiReason || 'Rule-based analysis'}<br/>
+              <strong>Detected Keywords:</strong> ${(c.aiKeywords || []).map(k=>`<span class="kw-pill">${k}</span>`).join('')}
+            </div>
+          </div>
+
+          ${currentRole !== 'CITIZEN' ? `
+            <div class="card" style="background:var(--secondary); border-color:#BFDBFE; margin-bottom:16px">
+              <h4 style="color:var(--primary); margin-bottom:8px">Suggested Resolution Actions (Recommendations Only — Officer Review Required)</h4>
+              <ul style="padding-left:18px; font-size:13px">${recs.map(r=>`<li>${r}</li>`).join('')}</ul>
+            </div>
+          ` : ''}
+
+          ${currentRole === 'OFFICER' ? `
+            <div class="card" style="margin-bottom:16px">
+              <h3 style="margin-bottom:10px">Officer Action: Update Status &amp; Resolution Proof</h3>
+              <div class="grid-2">
+                <div class="form-group"><label>New Status</label><select id="offStatus"><option value="UNDER_REVIEW">Under Review</option><option value="IN_PROGRESS">In Progress</option><option value="RESOLVED" selected>Resolved</option></select></div>
+                <div class="form-group"><label>Resolution Proof Filename (Demo)</label><input id="offProof" placeholder="e.g. site_repaired_photo.jpg" /></div>
+              </div>
+              <div class="form-group"><label>Resolution / Progress Remarks</label><input id="offRemark" placeholder="Enter actual action taken..." /></div>
+              <button class="btn btn-primary btn-sm" onclick="officerUpdate('${c.code}')">Save Status Update</button>
+            </div>
+          ` : ''}
+
+          ${currentRole === 'ADMIN' ? `
+            <div class="grid-2" style="margin-bottom:16px">
+              <div class="card">
+                <h3 style="margin-bottom:10px">Override Officer Assignment</h3>
+                <div class="form-group"><select id="adminOverrideOfficer">${OFFICERS.map(o=>`<option value="${o.name}">${o.name} (${o.dept})</option>`).join('')}</select></div>
+                <button class="btn btn-primary btn-sm" onclick="adminOverride('${c.code}')">Override Assignment</button>
+              </div>
+              <div class="card">
+                <h3 style="color:var(--red-tx); margin-bottom:10px">Escalate to Higher Authority</h3>
+                <div class="form-group"><input id="escTo" value="Department Head / Municipal Commissioner" /></div>
+                <div class="form-group"><input id="escReason" placeholder="Reason for escalation..." /></div>
+                <button class="btn btn-outline btn-sm" style="color:var(--red-tx); border-color:#FCA5A5" onclick="adminEscalate('${c.code}')">Escalate Complaint</button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${currentRole === 'CITIZEN' && c.status === 'RESOLVED' ? `
+            <div class="card" style="margin-bottom:16px">
+              <h3 style="margin-bottom:8px">Citizen Feedback &amp; Resolution Confirmation</h3>
+              <div class="grid-2">
+                <div class="form-group"><label>Rating (1 to 5 Stars)</label><select id="fbRating"><option value="5">5 Stars — Excellent</option><option value="4">4 Stars — Good</option><option value="3">3 Stars — Average</option><option value="2">2 Stars — Poor</option><option value="1">1 Star — Unresolved</option></select></div>
+                <div class="form-group"><label>Was the issue actually resolved?</label><select id="fbResolved"><option value="yes">Yes, Resolved</option><option value="no">No, Reopen Complaint</option></select></div>
+              </div>
+              <div class="form-group"><input id="fbComment" placeholder="Written feedback..." /></div>
+              <button class="btn btn-primary btn-sm" onclick="submitPreviewFeedback('${c.code}')">Submit Feedback</button>
+            </div>
+          ` : ''}
+
+          <div class="card">
+            <h3 style="margin-bottom:10px">Complete Complaint Audit History</h3>
+            ${c.audit.map(a => `
+              <div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:12px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap">
+                <div><span class="badge b-blue" style="font-size:10px; margin-right:6px">${a.type}</span>${a.text}</div>
+                <div style="color:var(--muted)">${a.actor} • ${a.time}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (tab === 'analytics') {
+        const total = COMPLAINTS.length;
+        const resolved = COMPLAINTS.filter(c=>c.status==='RESOLVED').length;
+        const high = COMPLAINTS.filter(c=>c.priority==='HIGH').length;
+        const overdue = COMPLAINTS.filter(c=>c.overdue).length;
+        const fbs = COMPLAINTS.filter(c=>c.feedback).map(c=>c.feedback.rating);
+        const avgRating = fbs.length ? (fbs.reduce((a,b)=>a+b,0)/fbs.length).toFixed(1) : '0';
+        main.innerHTML = `
+          <div class="grid-4" style="margin-bottom:18px">
+            <div class="card"><div style="font-size:12px;color:var(--muted)">Avg. Resolution Time</div><strong style="font-size:22px">28.5 hrs</strong></div>
+            <div class="card"><div style="font-size:12px;color:var(--muted)">High-Priority Cases</div><strong style="font-size:22px; color:var(--red-tx)">${high}</strong></div>
+            <div class="card"><div style="font-size:12px;color:var(--muted)">Overdue Complaints</div><strong style="font-size:22px; color:var(--orange-tx)">${overdue}</strong></div>
+            <div class="card"><div style="font-size:12px;color:var(--muted)">Citizen Satisfaction</div><strong style="font-size:22px; color:var(--green-tx)">${avgRating} / 5</strong></div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3 style="margin-bottom:12px">Department-Wise Distribution</h3>
+              ${DEPTS.slice(0,5).map(d => {
+                const cnt = COMPLAINTS.filter(c=>c.dept===d.name).length;
+                return `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${d.name}</span><strong>${cnt}</strong></div><div style="height:10px;background:var(--secondary);border-radius:999px;overflow:hidden"><div style="height:100%;background:var(--primary);width:${Math.min(100, cnt*35)}%"></div></div></div>`;
+              }).join('')}
+            </div>
+            <div class="card">
+              <h3 style="margin-bottom:12px">Officer-Wise Workload</h3>
+              <table>
+                <thead><tr><th>Officer</th><th>Department</th><th>Assigned</th></tr></thead>
+                <tbody>${OFFICERS.map(o => `<tr><td>${o.name}</td><td style="font-size:12px">${o.dept}</td><td><strong>${COMPLAINTS.filter(c=>c.officer===o.name).length}</strong></td></tr>`).join('')}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function complaintsTableHtml() {
+      return `
+        <div class="card" style="padding:0; overflow:hidden">
+          <div style="padding:14px 18px; border-bottom:1px solid var(--border); font-weight:700">Complaints (${COMPLAINTS.length})</div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Complaint ID</th><th>Title</th><th>Department</th><th>Officer</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                ${COMPLAINTS.map(c => `<tr>
+                  <td style="font-weight:700;color:var(--primary)">${c.code} ${c.overdue?'<span class="badge b-orange" style="font-size:10px">Overdue</span>':''} ${c.escalated?'<span class="badge b-red" style="font-size:10px">Esc L'+c.escalationLevel+'</span>':''}</td>
+                  <td>${c.title}</td>
+                  <td>${c.dept}</td>
+                  <td>${c.officer}</td>
+                  <td>${c.priority}</td>
+                  <td>${statusBadge(c.status)}</td>
+                  <td><button class="btn btn-outline btn-sm" onclick="openDetail('${c.code}')">Open Details</button></td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function runPreviewAi() {
+      const text = (document.getElementById('lodgeDesc').value || '').toLowerCase();
+      let dept = 'Other Departments', cat = 'General Grievance', prio = 'MEDIUM', title = 'Citizen Civic Complaint', kws = [];
+      const check = (arr) => arr.filter(k => text.includes(k));
+      if (check(['water','drinking','pipe','leak']).length) { kws = check(['water','drinking','pipe','leak']); dept = 'Water Supply Department'; cat = 'Water Supply Issue'; prio = 'HIGH'; title = 'Drinking Water Supply Disruption'; }
+      else if (check(['pothole','road','traffic']).length) { kws = check(['pothole','road','traffic']); dept = 'Roads and Transportation Department'; cat = 'Road Damage'; prio = 'MEDIUM'; title = 'Road Potholes & Repair Needed'; }
+      else if (check(['electric','power','outage','transformer']).length) { kws = check(['electric','power','outage','transformer']); dept = 'Electricity Department'; cat = 'Power Outage'; prio = 'HIGH'; title = 'Power Supply / Electrical Issue'; }
+      else if (check(['garbage','drain','waste']).length) { kws = check(['garbage','drain','waste']); dept = 'Sanitation Department'; cat = 'Sanitation & Waste'; prio = 'MEDIUM'; title = 'Garbage & Drainage Clearance Needed'; }
+      else if (check(['hospital','clinic','medicine','doctor']).length) { kws = check(['hospital','clinic','medicine','doctor']); dept = 'Health Department'; cat = 'Public Health & Medical'; prio = 'HIGH'; title = 'Hospital / Clinic Service Issue'; }
+
+      const reason = kws.length
+        ? `Matched domain keywords (${kws.join(', ')}) to ${dept} under category '${cat}'.`
+        : `No specialized keywords matched; routed to ${dept}.`;
+
+      lastAiAnalysis = { dept, cat, prio, title, kws, reason };
+      document.getElementById('lodgeDept').value = dept;
+      document.getElementById('lodgePrio').value = prio;
+      if (!document.getElementById('lodgeTitle').value) document.getElementById('lodgeTitle').value = title;
+      document.getElementById('aiPreviewPanel').innerHTML = `
+        <h3 style="color:var(--primary); margin-bottom:10px">AI Assistant Suggestion</h3>
+        <div style="background:var(--secondary); padding:8px 10px; border-radius:8px; font-size:12px; color:var(--primary); margin-bottom:12px">Rule-Based Fallback Mode (Preview — no fake confidence score shown)</div>
+        <div style="font-size:13px; display:flex; flex-direction:column; gap:8px">
+          <div><strong>Department:</strong> ${dept}</div>
+          <div><strong>Category:</strong> ${cat}</div>
+          <div><strong>Urgency:</strong> ${prio}</div>
+          <div><strong>Keywords Detected:</strong> ${kws.length ? kws.map(k=>`<span class="kw-pill">${k}</span>`).join('') : 'None'}</div>
+          <div><strong>Reason for Selection:</strong> ${reason}</div>
+        </div>
+      `;
+    }
+
+    let dupAcknowledged = false;
+    function checkAndSubmitPreview() {
+      const desc = (document.getElementById('lodgeDesc').value || '').trim();
+      const title = document.getElementById('lodgeTitle').value.trim() || 'Citizen Grievance';
+      const dept = document.getElementById('lodgeDept').value;
+      const loc = document.getElementById('lodgeLoc').value.trim() || 'Reported Ward';
+      const prio = document.getElementById('lodgePrio').value;
+
+      if (!dupAcknowledged) {
+        const dup = COMPLAINTS.find(c => c.dept === dept && (desc.toLowerCase().includes('water') || desc.toLowerCase().includes('power') || c.location.toLowerCase() === loc.toLowerCase()));
+        if (dup) {
+          const box = document.getElementById('dupWarningBox');
+          box.classList.remove('hidden');
+          box.innerHTML = `<strong>Possible Duplicate Detected:</strong> Similar active complaint <strong>${dup.code}</strong> (${dup.title}) exists. Click Submit again to continue as a separate issue.`;
+          dupAcknowledged = true;
+          return;
+        }
+      }
+
+      dupAcknowledged = false;
+      const officerObj = OFFICERS.find(o => o.dept === dept) || OFFICERS[0];
+      const code = 'GRV2026000' + (COMPLAINTS.length + 1);
+      const now = new Date().toISOString().slice(0,16).replace('T',' ');
+      COMPLAINTS.unshift({
+        code, title, desc: desc || title, dept, category: lastAiAnalysis?.cat || 'General Grievance',
+        officer: officerObj.name, assignType: 'AUTOMATIC', location: loc, priority: prio,
+        status: 'ASSIGNED', date: '2026-12-01', expected: prio==='HIGH'?'2026-12-03':'2026-12-06',
+        overdue: false, escalated: false, escalationLevel: 0, escalatedTo: '',
+        aiKeywords: lastAiAnalysis?.kws || [], aiReason: lastAiAnalysis?.reason || 'Citizen selected department.',
+        remark: 'Auto-assigned to ' + officerObj.name + ' based on workload.', resolution: '', proof: '', feedback: null,
+        audit: [
+          { type: 'COMPLAINT_SUBMITTED', actor: loggedInUser.name + ' (CITIZEN)', time: now, text: 'Submitted grievance.' },
+          { type: 'OFFICER_ASSIGNED', actor: 'Auto-Assignment Engine (SYSTEM)', time: now, text: 'Auto-assigned to ' + officerObj.name + '.' }
+        ]
+      });
+      openDetail(code);
+    }
+
+    function officerUpdate(code) {
+      const c = COMPLAINTS.find(x => x.code === code);
+      c.status = document.getElementById('offStatus').value;
+      c.remark = document.getElementById('offRemark').value.trim() || 'Updated by officer.';
+      c.proof = document.getElementById('offProof').value.trim();
+      c.audit.push({ type: 'STATUS_CHANGED', actor: loggedInUser.name + ' (OFFICER)', time: '2026-12-01 19:45', text: 'Status set to ' + c.status + '. ' + c.remark + (c.proof ? ' (Proof: ' + c.proof + ')' : '') });
+      openDetail(code);
+    }
+
+    function adminOverride(code) {
+      const c = COMPLAINTS.find(x => x.code === code);
+      const newOff = document.getElementById('adminOverrideOfficer').value;
+      c.officer = newOff;
+      c.assignType = 'ADMIN_OVERRIDE';
+      c.audit.push({ type: 'OFFICER_ASSIGNED', actor: 'Portal Administrator (ADMIN)', time: '2026-12-01 19:46', text: 'Admin override assigned to ' + newOff + '.' });
+      openDetail(code);
+    }
+
+    function adminEscalate(code) {
+      const c = COMPLAINTS.find(x => x.code === code);
+      const to = document.getElementById('escTo').value.trim() || 'Department Head';
+      const reason = document.getElementById('escReason').value.trim() || 'SLA deadline exceeded';
+      c.escalated = true;
+      c.escalationLevel += 1;
+      c.escalatedTo = to;
+      c.priority = 'HIGH';
+      c.audit.push({ type: 'COMPLAINT_ESCALATED', actor: 'Portal Administrator (ADMIN)', time: '2026-12-01 19:47', text: 'Escalated L' + c.escalationLevel + ' to ' + to + ': ' + reason });
+      openDetail(code);
+    }
+
+    function submitPreviewFeedback(code) {
+      const c = COMPLAINTS.find(x => x.code === code);
+      const rating = Number(document.getElementById('fbRating').value);
+      const res = document.getElementById('fbResolved').value === 'yes';
+      const comment = document.getElementById('fbComment').value.trim();
+      c.feedback = { rating, resolved: res, comment, time: '2026-12-01 19:48' };
+      c.audit.push({ type: 'CITIZEN_FEEDBACK', actor: loggedInUser.name + ' (CITIZEN)', time: '2026-12-01 19:48', text: 'Rated ' + rating + '/5 stars. ' + (res ? 'Confirmed resolved.' : 'Requested reopening.') });
+      if (!res) {
+        c.status = 'UNDER_REVIEW';
+        c.audit.push({ type: 'COMPLAINT_REOPENED', actor: loggedInUser.name + ' (CITIZEN)', time: '2026-12-01 19:48', text: 'Reopened for further officer review.' });
+      }
+      openDetail(code);
+    }
+
+    function toggleChat() { document.getElementById('chatBox').classList.toggle('open'); }
+    function sendChat() {
+      const inp = document.getElementById('chatInput');
+      const q = inp.value.trim();
+      if (!q) return;
+      const body = document.getElementById('chatBody');
+      body.innerHTML += `<div class="msg-user">${q}</div>`;
+      inp.value = '';
+      const lq = q.toLowerCase();
+      let ans = 'I can help with filing a complaint, tracking an ID like GRV20260001, or understanding AI department routing.';
+      if (lq.includes('track')) ans = 'Click "Track Complaint" at the top and enter your Complaint ID (e.g. GRV20260001).';
+      else if (lq.includes('register') || lq.includes('lodge')) ans = 'Click "Lodge a Complaint", describe your issue, review the AI keywords & reasoning, and submit.';
+      else if (lq.includes('progress')) ans = '"In Progress" means an assigned department officer is actively working on your grievance.';
+      body.innerHTML += `<div class="msg-bot">${ans}</div>`;
+      body.scrollTop = body.scrollHeight;
+    }
+  </script>
+</body>
+</html>
